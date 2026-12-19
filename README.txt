@@ -1,4 +1,4 @@
-STOCKMANAGER PRO LOCAL — VERSION 1.4 (prototype fonctionnel)
+STOCKMANAGER PRO LOCAL — VERSION 1.5 (prototype fonctionnel)
 
 FONCTIONNALITÉS
 - Première configuration des mots de passe par Roland (admin01).
@@ -26,6 +26,9 @@ SAUVEGARDE ET RESTAURATION (onglet Sauvegarde)
 
 FILTRES (onglet Historique)
 - Filtrer par période (Du / Au), par produit et par type (ventes, entrées, sorties). Le résumé affiche le nombre et le total des ventes filtrées, et l'export CSV suit le filtre.
+
+RÉFÉRENCE PRODUIT
+- Le champ Référence / code est facultatif, mais s'il est rempli il doit être unique (majuscules et minuscules ignorées).
 
 RÔLES
 - Pascal : ventes, consultation du tableau de bord / historique, sauvegarde.
