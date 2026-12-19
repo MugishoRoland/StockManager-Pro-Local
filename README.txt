@@ -1,4 +1,4 @@
-STOCKMANAGER PRO LOCAL — VERSION 1.5 (prototype fonctionnel)
+STOCKMANAGER PRO LOCAL — VERSION 1.6 (prototype fonctionnel)
 
 FONCTIONNALITÉS
 - Première configuration des mots de passe par Roland (admin01).
@@ -26,6 +26,10 @@ SAUVEGARDE ET RESTAURATION (onglet Sauvegarde)
 
 FILTRES (onglet Historique)
 - Filtrer par période (Du / Au), par produit et par type (ventes, entrées, sorties). Le résumé affiche le nombre et le total des ventes filtrées, et l'export CSV suit le filtre.
+
+NOMS ET MOTS DE PASSE (onglet Administration, Roland)
+- Roland peut changer le nom d'affichage et le mot de passe de chacun des trois comptes, y compris le sien.
+- Les identifiants de connexion (vendeur01, gestionnaire01, admin01) ne changent pas. Les anciennes lignes d'historique gardent l'ancien nom.
 
 RÉFÉRENCE PRODUIT
 - Le champ Référence / code est facultatif, mais s'il est rempli il doit être unique (majuscules et minuscules ignorées).

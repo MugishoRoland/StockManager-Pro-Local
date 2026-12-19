@@ -14,7 +14,9 @@ function hex(a){return [...new Uint8Array(a)].map(x=>x.toString(16).padStart(2,"
 async function hashPassword(password,salt){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:180000,hash:"SHA-256"},key,256);return hex(bits)}
 async function savePassword(user,password){const salt=randomSalt();await put("settings",{key:"pw:"+user,salt:hex(salt),hash:await hashPassword(password,salt)})}
 async function checkPassword(user,password){const rec=await get("settings","pw:"+user);if(!rec)return false;const salt=Uint8Array.from(rec.salt.match(/../g).map(x=>parseInt(x,16)));return (await hashPassword(password,salt))===rec.hash}
-async function init(){db=await openDB();const ready=await get("settings","initialized");if(!ready){$("login").classList.add("hidden");$("firstSetup").classList.remove("hidden")}else{$("setupHint").textContent="Les comptes sont configurés sur cet appareil."}if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}}
+async function loadNames(){const rec=await get("settings","names");if(rec&&rec.value)for(const u of Object.keys(USERS))if(typeof rec.value[u]==="string"&&rec.value[u].trim())USERS[u].name=rec.value[u].trim()}
+function applyNames(){for(const id of ["loginUser","targetUser","nameTarget"])for(const o of $(id).options)o.textContent=USERS[o.value].name+(id==="nameTarget"?"":" — "+USERS[o.value].role);if($("newName"))$("newName").value=USERS[$("nameTarget").value].name;if(currentUser)$("welcomeTitle").textContent="Bienvenue, "+USERS[currentUser].name}
+async function init(){db=await openDB();await loadNames();applyNames();const ready=await get("settings","initialized");if(!ready){$("login").classList.add("hidden");$("firstSetup").classList.remove("hidden")}else{$("setupHint").textContent="Les comptes sont configurés sur cet appareil."}if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}}
 $("setupBtn").onclick=async()=>{const a=$("pwAdmin").value,b=$("pwAdmin2").value,s=$("pwSeller").value,m=$("pwManager").value;if([a,s,m].some(x=>x.length<8)){ $("setupMessage").textContent="Chaque mot de passe doit contenir au moins 8 caractères.";return}if(a!==b){$("setupMessage").textContent="La confirmation du mot de passe administrateur ne correspond pas.";return}for(const [u,p] of [["admin01",a],["vendeur01",s],["gestionnaire01",m]])await savePassword(u,p);await put("settings",{key:"initialized",value:true});$("firstSetup").classList.add("hidden");$("login").classList.remove("hidden");$("loginMessage").textContent="Configuration terminée. Connectez-vous.";};
 $("loginBtn").onclick=async()=>{const u=$("loginUser").value,p=$("loginPassword").value;if(await checkPassword(u,p)){currentUser=u;$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("welcomeTitle").textContent="Bienvenue, "+USERS[u].name;$("roleText").textContent=USERS[u].role;buildTabs();document.querySelectorAll(".adminOnly").forEach(x=>x.classList.toggle("hidden",currentUser!=="admin01"));$("restoreTitle").classList.toggle("hidden",currentUser!=="admin01");await refresh()}else $("loginMessage").textContent="Identifiant ou mot de passe incorrect."};
 $("logout").onclick=()=>{currentUser=null;$("app").classList.add("hidden");$("logout").classList.add("hidden");$("login").classList.remove("hidden");$("loginPassword").value=""};
@@ -33,13 +35,15 @@ async function refresh(){updateBackupInfo();const ps=await all("products"),ms=(a
 const fm=filtered(ms),sv=fm.filter(m=>m.type==="vente");$("filterSummary").textContent=fm.length+" ligne(s) · "+sv.length+" vente(s), "+sv.reduce((n,m)=>n+m.qty,0).toLocaleString("fr-FR")+" unité(s) vendue(s), total : "+sv.reduce((n,m)=>n+(m.total||0),0).toLocaleString("fr-FR")+" CDF";
 $("historyRows").innerHTML=fm.map(m=>`<tr><td>${fmtDate(m.date)}</td><td>${fmtTime(m.date)}</td><td>${typeLabel(m.type)}</td><td>${escapeHtml(m.product)}</td><td>${m.qty}</td><td>${escapeHtml(m.note||"")}</td><td>${escapeHtml(m.user||"")}</td></tr>`).join("")||'<tr><td colspan="7">Aucun mouvement pour ce filtre.</td></tr>'}
 $("passwordForm").onsubmit=async e=>{e.preventDefault();if(currentUser!=="admin01")return;const p=$("newPassword").value;if(p.length<8||p!==$("newPassword2").value){msg("Mot de passe invalide ou confirmation incorrecte.");return}await savePassword($("targetUser").value,p);$("passwordForm").reset();msg("Mot de passe modifié.")};
+$("nameTarget").onchange=()=>{$("newName").value=USERS[$("nameTarget").value].name};
+$("nameForm").onsubmit=async e=>{e.preventDefault();if(currentUser!=="admin01")return;const u=$("nameTarget").value,n=$("newName").value.trim().replace(/\s+/g," ");if(n.length<2||n.length>40){msg("Le nom doit contenir entre 2 et 40 caractères.");return}if(Object.keys(USERS).some(k=>k!==u&&USERS[k].name.toLowerCase()===n.toLowerCase())){msg("Ce nom est déjà utilisé par un autre compte.");return}const rec=(await get("settings","names"))||{key:"names",value:{}};rec.value[u]=n;await put("settings",rec);USERS[u].name=n;applyNames();msg("Nom modifié.")};
 $("exportCsv").onclick=async()=>{const ms=filtered(await all("movements")).sort((a,b)=>a.date.localeCompare(b.date));const rows=[["Date","Heure","Type","Produit","Quantité","Détail","Utilisateur"],...ms.map(m=>[fmtDate(m.date),fmtTime(m.date),typeLabel(m.type),m.product,m.qty,m.note||"",m.user||""])];const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="historique-stock.csv";a.click();URL.revokeObjectURL(a.href)};
 
 /* ===== Sauvegarde / restauration (v1.1) ===== */
 function canBackup(){return ["admin01","vendeur01"].includes(currentUser)}
 async function buildBackup(withAccounts){
   const data={app:"StockManagerProLocal",version:2,date:new Date().toISOString(),products:await all("products"),movements:await all("movements")};
-  if(withAccounts){data.accounts=(await all("settings")).filter(s=>s.key.startsWith("pw:"))}
+  if(withAccounts){data.accounts=(await all("settings")).filter(s=>s.key.startsWith("pw:")||s.key==="names")}
   return data}
 function backupFileName(){const d=new Date(),p=n=>String(n).padStart(2,"0");return `sauvegarde-stock-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}h${p(d.getMinutes())}.json`}
 async function markBackup(){await put("settings",{key:"lastBackup",value:new Date().toISOString()});await updateBackupInfo()}
@@ -57,7 +61,7 @@ $("restoreBtn").onclick=async()=>{
   let data;try{data=JSON.parse(await f.text())}catch(e){msg("Fichier illisible : ce n'est pas une sauvegarde valide.");return}
   const okP=Array.isArray(data.products)&&data.products.every(p=>p&&typeof p.id==="string"&&typeof p.name==="string"&&Number.isFinite(p.stock)&&Number.isFinite(p.price));
   const okM=Array.isArray(data.movements)&&data.movements.every(m=>m&&typeof m.id==="string"&&typeof m.date==="string");
-  const okA=data.accounts===undefined||(Array.isArray(data.accounts)&&data.accounts.every(a=>a&&/^pw:(admin01|vendeur01|gestionnaire01)$/.test(a.key)&&typeof a.salt==="string"&&typeof a.hash==="string"));
+  const okA=data.accounts===undefined||(Array.isArray(data.accounts)&&data.accounts.every(a=>a&&((/^pw:(admin01|vendeur01|gestionnaire01)$/.test(a.key)&&typeof a.salt==="string"&&typeof a.hash==="string")||(a.key==="names"&&a.value&&typeof a.value==="object"&&Object.values(a.value).every(v=>typeof v==="string"&&v.length<=40)))));
   if(data.app!=="StockManagerProLocal"||!okP||!okM||!okA){msg("Ce fichier n'est pas une sauvegarde StockManager valide.");return}
   if(!confirm("Restaurer la sauvegarde du "+new Date(data.date).toLocaleString("fr-FR")+" ?\n\n"+data.products.length+" produit(s) et "+data.movements.length+" mouvement(s).\nLes produits et l'historique actuels de cet appareil seront REMPLACÉS."+(data.accounts?"\nLes mots de passe seront aussi remplacés.":"")))return;
   try{
@@ -70,7 +74,7 @@ $("restoreBtn").onclick=async()=>{
       data.movements.forEach(m=>t.objectStore("movements").put(m));
       if(data.accounts){data.accounts.forEach(a=>t.objectStore("settings").put(a));t.objectStore("settings").put({key:"initialized",value:true})}
     });
-    $("restoreFile").value="";await refresh();await updateBackupInfo();msg("Restauration terminée : "+data.products.length+" produit(s), "+data.movements.length+" mouvement(s).")
+    $("restoreFile").value="";await loadNames();applyNames();await refresh();await updateBackupInfo();msg("Restauration terminée : "+data.products.length+" produit(s), "+data.movements.length+" mouvement(s).")
   }catch(e){console.error(e);msg("Échec de la restauration : les données actuelles n'ont pas été modifiées.")}};
 ["fFrom","fTo","fProduct","fType"].forEach(id=>$(id).addEventListener("change",()=>refresh()));
 $("fToday").onclick=()=>{$("fFrom").value=$("fTo").value=localDay(new Date());refresh()};
