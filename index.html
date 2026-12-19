@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b32">
+<title>StockManager Pro Local</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><h1>StockManager <span>Pro Local</span></h1><small>Gestion de stock hors connexion</small></div><button id="logout" class="ghost hidden">Déconnexion</button></header>
+<main>
+<section id="login" class="panel narrow">
+  <h2>Connexion</h2>
+  <p class="muted">Accès local à cet appareil</p>
+  <label>Utilisateur<select id="loginUser"><option value="vendeur01">Pascal — Vendeur</option><option value="gestionnaire01">David — Gestionnaire</option><option value="admin01">Roland — Administrateur</option></select></label>
+  <label>Mot de passe<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Mot de passe"></label>
+  <button id="loginBtn">Se connecter</button><p id="loginMessage" class="message"></p>
+  <p id="setupHint" class="muted tiny"></p>
+</section>
+
+<section id="firstSetup" class="panel narrow hidden">
+  <h2>Première configuration</h2>
+  <p>Roland doit définir les mots de passe initiaux des trois comptes. Conservez-les en lieu sûr.</p>
+  <label>Mot de passe de Roland (administrateur)<input id="pwAdmin" type="password" minlength="8" placeholder="8 caractères minimum"></label>
+  <label>Confirmer le mot de passe de Roland<input id="pwAdmin2" type="password"></label>
+  <label>Mot de passe de Pascal (vendeur)<input id="pwSeller" type="password" minlength="8"></label>
+  <label>Mot de passe de David (gestionnaire)<input id="pwManager" type="password" minlength="8"></label>
+  <button id="setupBtn">Enregistrer les mots de passe</button><p id="setupMessage" class="message"></p>
+</section>
+
+<section id="app" class="hidden">
+  <div class="welcome panel"><div><h2 id="welcomeTitle"></h2><p id="roleText" class="muted"></p></div><span class="offline">LOCAL • HORS LIGNE</span></div>
+  <nav id="tabs"></nav>
+  <section id="dashboard" class="panel view">
+    <h2>Tableau de bord</h2>
+    <div class="stats"><article><small>Produits</small><strong id="statProducts">0</strong></article><article><small>Unités en stock</small><strong id="statUnits">0</strong></article><article><small>Valeur du stock</small><strong id="statValue">0</strong></article><article><small>Alertes de stock</small><strong id="statLow">0</strong></article></div>
+    <h3>Stock faible</h3><div id="lowStock"></div>
+    <p id="backupReminder" class="warning hidden"></p>
+  </section>
+  <section id="products" class="panel view hidden">
+    <h2>Produits</h2>
+    <form id="productForm" class="formgrid"><label>Nom du produit<input id="productName" required></label><label>Référence / code<input id="productSku"></label><label>Unité<input id="productUnit" placeholder="pièce, kg, carton…" value="pièce"></label><label>Prix unitaire (CDF)<input id="productPrice" type="number" min="0" step="0.01" value="0" required></label><label>Seuil d'alerte<input id="productThreshold" type="number" min="0" step="1" value="5"></label><button>Ajouter le produit</button></form>
+    <div class="tablewrap"><table><thead><tr><th>Produit</th><th>Référence</th><th>Stock</th><th>Prix (CDF)</th><th>Seuil</th></tr></thead><tbody id="productRows"></tbody></table></div>
+  </section>
+  <section id="movement" class="panel view hidden">
+    <h2>Entrées et sorties</h2>
+    <form id="movementForm" class="formgrid"><label>Produit<select id="movementProduct" required></select></label><label>Type<select id="movementType"><option value="in">Entrée en stock</option><option value="out">Sortie diverse</option></select></label><label>Quantité<input id="movementQty" type="number" min="1" step="1" required></label><label>Motif<input id="movementNote" placeholder="Approvisionnement, casse…"></label><button>Enregistrer le mouvement</button></form>
+  </section>
+  <section id="sales" class="panel view hidden">
+    <h2>Vente</h2>
+    <form id="saleForm" class="formgrid"><label>Produit<select id="saleProduct" required></select></label><label>Quantité<input id="saleQty" type="number" min="1" step="1" required></label><label>Prix de vente unitaire (CDF)<input id="salePrice" type="number" min="0" step="0.01" required></label><label>Client (facultatif)<input id="saleClient"></label><button>Enregistrer la vente et le reçu</button></form>
+    <div id="receipt" class="receipt hidden"></div>
+    <h3>Ventes du jour</h3><p id="todayTotal" class="muted"></p>
+    <div class="tablewrap"><table><thead><tr><th>Heure</th><th>Produit</th><th>Quantité</th><th>Total (CDF)</th><th>Détail</th><th>Vendeur</th></tr></thead><tbody id="todayRows"></tbody></table></div>
+  </section>
+  <section id="history" class="panel view hidden">
+    <h2>Historique des mouvements</h2><form id="filterBar" class="formgrid filters" onsubmit="return false"><label>Du<input id="fFrom" type="date"></label><label>Au<input id="fTo" type="date"></label><label>Produit<select id="fProduct"><option value="">Tous les produits</option></select></label><label>Type<select id="fType"><option value="">Tous</option><option value="vente">Ventes</option><option value="in">Entrées</option><option value="out">Sorties diverses</option></select></label><button type="button" id="fToday" class="secondary">Aujourd'hui</button><button type="button" id="fReset" class="secondary">Réinitialiser</button></form>
+    <p id="filterSummary" class="muted"></p>
+    <div class="tablewrap"><table><thead><tr><th>Date</th><th>Heure</th><th>Type</th><th>Produit</th><th>Quantité</th><th>Détail</th><th>Utilisateur</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+    <button id="exportCsv" class="secondary">Exporter l'historique affiché (CSV/Excel)</button>
+  </section>
+  <section id="admin" class="panel view hidden">
+    <h2>Administration des comptes</h2><p class="muted">Réservé à Roland. Les mots de passe sont stockés sous forme de dérivés cryptographiques dans ce navigateur.</p>
+    <form id="passwordForm" class="formgrid"><label>Compte à modifier<select id="targetUser"><option value="vendeur01">Pascal — vendeur</option><option value="gestionnaire01">David — gestionnaire</option><option value="admin01">Roland — administrateur</option></select></label><label>Nouveau mot de passe<input id="newPassword" type="password" minlength="8" required></label><label>Confirmer<input id="newPassword2" type="password" minlength="8" required></label><button>Modifier le mot de passe</button></form>
+    <div class="warning"><strong>Important :</strong> les données sont propres à cet appareil et à ce navigateur. Effacer les données du navigateur peut supprimer le stock et les comptes. Faites régulièrement un export.</div>
+  </section>
+  <section id="backup" class="panel view hidden">
+    <h2>Sauvegarde<span id="restoreTitle"> et restauration</span></h2>
+    <p id="backupInfo" class="muted">Aucune sauvegarde enregistrée sur cet appareil.</p>
+    <label class="inline adminOnly"><input type="checkbox" id="backupWithAccounts"> Inclure les mots de passe (comptes) dans le fichier</label>
+    <div class="row"><button id="backupBtn" type="button">Sauvegarder (télécharger)</button> <button id="shareBackupBtn" type="button" class="secondary">Envoyer la sauvegarde…</button></div>
+    <div class="adminOnly">
+      <h3>Restauration</h3>
+      <label>Restaurer depuis un fichier de sauvegarde (.json)<input id="restoreFile" type="file" accept=".json,application/json"></label>
+      <button id="restoreBtn" type="button" class="secondary">Restaurer la sauvegarde</button>
+      <p class="muted tiny">La restauration remplace les produits et l'historique de cet appareil. Le fichier peut aussi servir à copier les données vers un autre appareil. Réservé à Roland.</p>
+    </div>
+    <div class="warning"><strong>Conseil :</strong> sauvegardez en fin de journée et envoyez le fichier hors de l'appareil (WhatsApp, e-mail). Effacer les données du navigateur supprime tout le stock.</div>
+  </section>
+  <p id="appMessage" class="message"></p>
+</section>
+</main>
+<footer>StockManager Pro Local · Version 1.4 · Données enregistrées sur cet appareil</footer>
+<script src="app.js"></script>
+</body></html>
