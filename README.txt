@@ -1,4 +1,4 @@
-STOCKMANAGER PRO LOCAL — VERSION 1.7 (prototype fonctionnel)
+STOCKMANAGER PRO LOCAL — VERSION 1.8 (prototype fonctionnel)
 
 FONCTIONNALITÉS
 - Première configuration des mots de passe par Roland (admin01).
@@ -33,6 +33,16 @@ NOMS ET MOTS DE PASSE (onglet Administration, Roland)
 
 RÉFÉRENCE PRODUIT
 - Le champ Référence / code est facultatif, mais s'il est rempli il doit être unique (majuscules et minuscules ignorées).
+
+GESTIONNAIRE (David)
+- Peut ajouter et MODIFIER les produits, enregistrer les entrées et sorties diverses.
+- Ne peut PAS vendre. L'onglet « Ventes (consultation) » montre les ventes du jour et les quantités vendues par produit, sans rien modifier.
+- Voit les ruptures de stock (stock à 0, en rouge) et le stock faible (en orange) sur le tableau de bord et dans la liste des produits.
+- Voit l'historique complet (avec filtres) et peut télécharger l'historique et l'état du stock (CSV/Excel).
+
+COMPTES SUR PLUSIEURS APPAREILS
+- Chaque appareil a ses propres mots de passe. Changer un mot de passe sur un appareil ne le change pas sur les autres.
+- Pour copier les comptes : Roland, onglet Sauvegarde > « Exporter les comptes », puis sur l'autre appareil (connecté en administrateur) > « Importer les comptes ». Le stock n'est pas modifié.
 
 RÔLES
 - Pascal : ventes, consultation du tableau de bord / historique, sauvegarde.

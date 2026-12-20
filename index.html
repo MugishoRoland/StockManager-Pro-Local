@@ -35,25 +35,29 @@
   <nav id="tabs"></nav>
   <section id="dashboard" class="panel view">
     <h2>Tableau de bord</h2>
-    <div class="stats"><article><small>Produits</small><strong id="statProducts">0</strong></article><article><small>Unités en stock</small><strong id="statUnits">0</strong></article><article><small>Valeur du stock</small><strong id="statValue">0</strong></article><article><small>Alertes de stock</small><strong id="statLow">0</strong></article></div>
+    <div class="stats"><article><small>Produits</small><strong id="statProducts">0</strong></article><article><small>Unités en stock</small><strong id="statUnits">0</strong></article><article><small>Valeur du stock</small><strong id="statValue">0</strong></article><article><small>Stock faible</small><strong id="statLow">0</strong></article><article><small>Ruptures de stock</small><strong id="statOut">0</strong></article></div>
+    <h3>Ruptures de stock (stock épuisé)</h3><div id="outStock"></div>
     <h3>Stock faible</h3><div id="lowStock"></div>
     <p id="backupReminder" class="warning hidden"></p>
   </section>
   <section id="products" class="panel view hidden">
     <h2>Produits</h2>
-    <form id="productForm" class="formgrid"><label>Nom du produit<input id="productName" required></label><label>Référence / code<input id="productSku"></label><label>Unité<input id="productUnit" placeholder="pièce, kg, carton…" value="pièce"></label><label>Prix unitaire (CDF)<input id="productPrice" type="number" min="0" step="0.01" value="0" required></label><label>Seuil d'alerte<input id="productThreshold" type="number" min="0" step="1" value="5"></label><button>Ajouter le produit</button></form>
-    <div class="tablewrap"><table><thead><tr><th>Produit</th><th>Référence</th><th>Stock</th><th>Prix (CDF)</th><th>Seuil</th></tr></thead><tbody id="productRows"></tbody></table></div>
+    <form id="productForm" class="formgrid"><label>Nom du produit<input id="productName" required></label><label>Référence / code<input id="productSku"></label><label>Unité<input id="productUnit" placeholder="pièce, kg, carton…" value="pièce"></label><label>Prix unitaire (CDF)<input id="productPrice" type="number" min="0" step="0.01" value="0" required></label><label>Seuil d'alerte<input id="productThreshold" type="number" min="0" step="1" value="5"></label><input type="hidden" id="productEditId"><button id="productSubmit">Ajouter le produit</button><button type="button" id="productCancel" class="secondary hidden">Annuler la modification</button></form>
+    <div class="tablewrap"><table><thead><tr><th>Produit</th><th>Référence</th><th>Stock</th><th>Prix (CDF)</th><th>Seuil</th><th>État</th><th>Action</th></tr></thead><tbody id="productRows"></tbody></table></div>
+    <button id="exportStock" type="button" class="secondary">Exporter l'état du stock (CSV/Excel)</button>
   </section>
   <section id="movement" class="panel view hidden">
     <h2>Entrées et sorties</h2>
     <form id="movementForm" class="formgrid"><label>Produit<select id="movementProduct" required></select></label><label>Type<select id="movementType"><option value="in">Entrée en stock</option><option value="out">Sortie diverse</option></select></label><label>Quantité<input id="movementQty" type="number" min="1" step="1" required></label><label>Motif<input id="movementNote" placeholder="Approvisionnement, casse…"></label><button>Enregistrer le mouvement</button></form>
   </section>
   <section id="sales" class="panel view hidden">
-    <h2>Vente</h2>
+    <h2 id="salesTitle">Vente</h2>
+    <div id="salesReadOnly" class="warning hidden"><strong>Consultation uniquement.</strong> Ce compte ne peut pas enregistrer de vente. <button type="button" id="viewAllSales" class="secondary">Voir toutes les ventes (historique)</button></div>
     <form id="saleForm" class="formgrid"><label>Produit<select id="saleProduct" required></select></label><label>Quantité<input id="saleQty" type="number" min="1" step="1" required></label><label>Prix de vente unitaire (CDF)<input id="salePrice" type="number" min="0" step="0.01" required></label><label>Client (facultatif)<input id="saleClient"></label><button>Enregistrer la vente et le reçu</button></form>
     <div id="receipt" class="receipt hidden"></div>
     <h3>Ventes du jour</h3><p id="todayTotal" class="muted"></p>
     <div class="tablewrap"><table><thead><tr><th>Heure</th><th>Produit</th><th>Quantité</th><th>Total (CDF)</th><th>Détail</th><th>Vendeur</th></tr></thead><tbody id="todayRows"></tbody></table></div>
+    <h3>Quantités vendues par produit</h3><div class="tablewrap"><table><thead><tr><th>Produit</th><th>Vendu aujourd'hui</th><th>Total vendu</th><th>Stock restant</th></tr></thead><tbody id="soldRows"></tbody></table></div>
   </section>
   <section id="history" class="panel view hidden">
     <h2>Historique des mouvements</h2><form id="filterBar" class="formgrid filters" onsubmit="return false"><label>Du<input id="fFrom" type="date"></label><label>Au<input id="fTo" type="date"></label><label>Produit<select id="fProduct"><option value="">Tous les produits</option></select></label><label>Type<select id="fType"><option value="">Tous</option><option value="vente">Ventes</option><option value="in">Entrées</option><option value="out">Sorties diverses</option></select></label><button type="button" id="fToday" class="secondary">Aujourd'hui</button><button type="button" id="fReset" class="secondary">Réinitialiser</button></form>
@@ -80,11 +84,18 @@
       <button id="restoreBtn" type="button" class="secondary">Restaurer la sauvegarde</button>
       <p class="muted tiny">La restauration remplace les produits et l'historique de cet appareil. Le fichier peut aussi servir à copier les données vers un autre appareil. Réservé à Roland.</p>
     </div>
+    <div class="adminOnly">
+      <h3>Comptes : copier vers un autre appareil</h3>
+      <p class="muted tiny">Chaque appareil a ses propres comptes. Cet outil copie les noms et les mots de passe des trois comptes vers un autre appareil, sans toucher au stock. Sur l'autre appareil, connectez-vous en administrateur, puis importez le fichier. Gardez ce fichier confidentiel.</p>
+      <div class="row"><button id="exportAccounts" type="button">Exporter les comptes</button></div>
+      <label>Importer un fichier de comptes (.json)<input id="accountsFile" type="file" accept=".json,application/json"></label>
+      <button id="importAccounts" type="button" class="secondary">Importer les comptes</button>
+    </div>
     <div class="warning"><strong>Conseil :</strong> sauvegardez en fin de journée et envoyez le fichier hors de l'appareil (WhatsApp, e-mail). Effacer les données du navigateur supprime tout le stock.</div>
   </section>
   <p id="appMessage" class="message"></p>
 </section>
 </main>
-<footer>StockManager Pro Local · Version 1.7 · Données enregistrées sur cet appareil</footer>
+<footer>StockManager Pro Local · Version 1.8 · Données enregistrées sur cet appareil</footer>
 <script src="app.js"></script>
 </body></html>
