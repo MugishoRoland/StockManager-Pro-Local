@@ -114,4 +114,17 @@ $("importAccounts").onclick=async()=>{
   $("accountsFile").value="";notify();await loadNames();applyNames();msg("Comptes importés. À la prochaine connexion, utilisez les mots de passe du fichier.")};
 $("refreshBtn").onclick=()=>{liveRefresh();msg("Données actualisées.")};
 $("saleProduct").onchange=updateSaleInfo;$("saleQty").oninput=updateSaleInfo;
+
+/* ===== Réinitialisation des données (v2.2) ===== */
+$("resetData").onclick=async()=>{
+  if(currentUser!=="admin01")return;
+  const ps=await all("products"),ms=await all("movements");
+  if(!confirm("Effacer "+ps.length+" produit(s) et "+ms.length+" mouvement(s) de cet appareil ?\n\nUne sauvegarde sera téléchargée d'abord. Les comptes sont conservés."))return;
+  const word=prompt("Pour confirmer, tapez EFFACER en majuscules :");
+  if(word===null)return;
+  if(word.trim()!=="EFFACER"){msg("Réinitialisation annulée : le mot saisi n'est pas correct.");return}
+  downloadText(backupFileName(),JSON.stringify(await buildBackup(false)),"application/json");
+  await new Promise((res,rej)=>{const t=db.transaction(["products","movements"],"readwrite");t.oncomplete=res;t.onerror=()=>rej(t.error);t.objectStore("products").clear();t.objectStore("movements").clear()});
+  notify();$("receipt").classList.add("hidden");resetProductForm();$("fFrom").value=$("fTo").value=$("fProduct").value=$("fType").value="";
+  await refresh();msg("Données effacées. Une sauvegarde a été téléchargée dans vos Téléchargements.")};
 init().catch(e=>{console.error(e);alert("Impossible d'initialiser la base locale. Utilisez un navigateur récent.")});

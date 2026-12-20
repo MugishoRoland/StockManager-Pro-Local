@@ -72,6 +72,9 @@
     <h3>Changer le nom d'un compte</h3>
     <form id="nameForm" class="formgrid"><label>Compte<select id="nameTarget"><option value="vendeur01">Pascal</option><option value="gestionnaire01">David</option><option value="admin01">Roland</option></select></label><label>Nouveau nom<input id="newName" maxlength="40" required></label><button>Modifier le nom</button></form>
     <p class="muted tiny">Le nom s'affiche à la connexion, sur les reçus et dans l'historique des nouvelles opérations. Les anciennes lignes de l'historique gardent le nom d'origine. Les identifiants de connexion (vendeur01, gestionnaire01, admin01) ne changent pas.</p>
+    <h3>Réinitialiser les données</h3>
+    <p class="muted">Efface tous les produits, les ventes et l'historique de <b>cet appareil</b>. Les comptes (noms et mots de passe) sont conservés. Une sauvegarde est téléchargée automatiquement avant l'effacement. Utile après la période de test.</p>
+    <button id="resetData" type="button" class="danger">Réinitialiser les données de cet appareil</button>
     <div class="warning"><strong>Important :</strong> les données sont propres à cet appareil et à ce navigateur. Effacer les données du navigateur peut supprimer le stock et les comptes. Faites régulièrement un export.</div>
   </section>
   <section id="backup" class="panel view hidden">
@@ -97,6 +100,6 @@
   <p id="appMessage" class="message"></p>
 </section>
 </main>
-<footer>StockManager Pro Local · Version 2.1 · Données enregistrées sur cet appareil</footer>
+<footer>StockManager Pro Local · Version 2.2 · Données enregistrées sur cet appareil</footer>
 <script src="app.js"></script>
 </body></html>

@@ -1,4 +1,4 @@
-STOCKMANAGER PRO LOCAL — VERSION 2.1 (prototype fonctionnel)
+STOCKMANAGER PRO LOCAL — VERSION 2.2 (prototype fonctionnel)
 
 FONCTIONNALITÉS
 - Première configuration des mots de passe par Roland (admin01).
@@ -34,6 +34,9 @@ NOMS ET MOTS DE PASSE (onglet Administration, Roland)
 ACTUALISATION
 - Quand une vente ou un mouvement de stock est enregistré, tous les tableaux de bord ouverts sur CET appareil (plusieurs fenêtres ou comptes) se mettent à jour tout seuls. Un bouton « Actualiser » et l'heure de la dernière actualisation sont affichés sur le tableau de bord.
 - Entre deux appareils différents, il n'y a pas de mise à jour en direct (les données restent locales à chaque appareil).
+
+RÉINITIALISATION (onglet Administration, Roland)
+- Le bouton « Réinitialiser les données de cet appareil » efface les produits et l'historique, après une double confirmation (taper EFFACER) et le téléchargement automatique d'une sauvegarde. Les comptes (noms et mots de passe) sont conservés. À faire sur chaque appareil à la fin de la période de test.
 
 DEVISES (CDF et USD)
 - Le gestionnaire choisit la devise (CDF ou USD) de chaque produit en même temps que son prix.
