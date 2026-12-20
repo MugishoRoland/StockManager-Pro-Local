@@ -2,7 +2,9 @@ const USERS={vendeur01:{name:"Pascal",role:"Vendeur"},gestionnaire01:{name:"Davi
 const DB_NAME="StockManagerProLocalDB", DB_VERSION=1;
 let db=null,currentUser=null;
 const $=id=>document.getElementById(id);
-function msg(s){$("appMessage").textContent=s;setTimeout(()=>$("appMessage").textContent="",4500)}
+let msgTimer=null;
+function msg(s){const el=$("appMessage");el.textContent=s;clearTimeout(msgTimer);msgTimer=setTimeout(()=>el.textContent="",6000)}
+function askConfirm(text,word){return new Promise(res=>{$("modalText").textContent=text;$("modalWordWrap").classList.toggle("hidden",!word);$("modalWordHint").textContent=word||"";$("modalWord").value="";$("modal").classList.remove("hidden");if(word)setTimeout(()=>$("modalWord").focus(),50);const done=v=>{$("modal").classList.add("hidden");$("modalOk").onclick=$("modalCancel").onclick=null;res(v)};$("modalCancel").onclick=()=>done(false);$("modalOk").onclick=()=>{if(word&&$("modalWord").value.trim().toUpperCase()!==word){msg("Mot de confirmation incorrect.");return}done(true)}})}
 /* Actualisation automatique : quand une vente ou un mouvement est enregistré (ici ou dans une autre fenêtre de cet appareil), tous les tableaux de bord ouverts se mettent à jour. */
 const bc="BroadcastChannel" in window?new BroadcastChannel("stockmanager-local"):null;let notifyTimer=null;
 function notify(){clearTimeout(notifyTimer);notifyTimer=setTimeout(()=>{try{bc&&bc.postMessage("changed")}catch(e){}},150)}
@@ -81,7 +83,7 @@ $("restoreBtn").onclick=async()=>{
   const okM=Array.isArray(data.movements)&&data.movements.every(m=>m&&typeof m.id==="string"&&typeof m.date==="string");
   const okA=data.accounts===undefined||(Array.isArray(data.accounts)&&data.accounts.every(a=>a&&((/^pw:(admin01|vendeur01|gestionnaire01)$/.test(a.key)&&typeof a.salt==="string"&&typeof a.hash==="string")||(a.key==="names"&&a.value&&typeof a.value==="object"&&Object.values(a.value).every(v=>typeof v==="string"&&v.length<=40)))));
   if(data.app!=="StockManagerProLocal"||!okP||!okM||!okA){msg("Ce fichier n'est pas une sauvegarde StockManager valide.");return}
-  if(!confirm("Restaurer la sauvegarde du "+new Date(data.date).toLocaleString("fr-FR")+" ?\n\n"+data.products.length+" produit(s) et "+data.movements.length+" mouvement(s).\nLes produits et l'historique actuels de cet appareil seront REMPLACÉS."+(data.accounts?"\nLes mots de passe seront aussi remplacés.":"")))return;
+  if(!await askConfirm("Restaurer la sauvegarde du "+new Date(data.date).toLocaleString("fr-FR")+" ?\n\n"+data.products.length+" produit(s) et "+data.movements.length+" mouvement(s).\nLes produits et l'historique actuels de cet appareil seront REMPLACÉS."+(data.accounts?"\nLes mots de passe seront aussi remplacés.":"")))return;
   try{
     const stores=["products","movements"].concat(data.accounts?["settings"]:[]);
     await new Promise((resolve,reject)=>{
@@ -109,7 +111,7 @@ $("importAccounts").onclick=async()=>{
   const pwKeys=["pw:admin01","pw:vendeur01","pw:gestionnaire01"];
   const ok=d&&d.app==="StockManagerProLocal"&&d.kind==="accounts"&&Array.isArray(d.accounts)&&pwKeys.every(k=>d.accounts.some(a=>a&&a.key===k&&typeof a.salt==="string"&&typeof a.hash==="string"))&&d.accounts.every(a=>a&&(pwKeys.includes(a.key)||(a.key==="names"&&a.value&&typeof a.value==="object"&&Object.values(a.value).every(v=>typeof v==="string"&&v.length<=40))));
   if(!ok){msg("Ce fichier n'est pas un fichier de comptes StockManager valide.");return}
-  if(!confirm("Importer les comptes du "+new Date(d.date).toLocaleString("fr-FR")+" ?\nLes mots de passe et les noms des trois comptes de cet appareil seront REMPLACÉS (y compris celui de Roland). Le stock ne change pas."))return;
+  if(!await askConfirm("Importer les comptes du "+new Date(d.date).toLocaleString("fr-FR")+" ?\nLes mots de passe et les noms des trois comptes de cet appareil seront REMPLACÉS (y compris celui de Roland). Le stock ne change pas."))return;
   await new Promise((res,rej)=>{const t=db.transaction("settings","readwrite");t.oncomplete=res;t.onerror=()=>rej(t.error);d.accounts.filter(a=>pwKeys.includes(a.key)||a.key==="names").forEach(a=>t.objectStore("settings").put(a));t.objectStore("settings").put({key:"initialized",value:true})});
   $("accountsFile").value="";notify();await loadNames();applyNames();msg("Comptes importés. À la prochaine connexion, utilisez les mots de passe du fichier.")};
 $("refreshBtn").onclick=()=>{liveRefresh();msg("Données actualisées.")};
@@ -119,12 +121,9 @@ $("saleProduct").onchange=updateSaleInfo;$("saleQty").oninput=updateSaleInfo;
 $("resetData").onclick=async()=>{
   if(currentUser!=="admin01")return;
   const ps=await all("products"),ms=await all("movements");
-  if(!confirm("Effacer "+ps.length+" produit(s) et "+ms.length+" mouvement(s) de cet appareil ?\n\nUne sauvegarde sera téléchargée d'abord. Les comptes sont conservés."))return;
-  const word=prompt("Pour confirmer, tapez EFFACER en majuscules :");
-  if(word===null)return;
-  if(word.trim()!=="EFFACER"){msg("Réinitialisation annulée : le mot saisi n'est pas correct.");return}
+  if(!await askConfirm("Effacer "+ps.length+" produit(s) et "+ms.length+" mouvement(s) de cet appareil ?\n\nUne sauvegarde sera téléchargée d'abord. Les comptes sont conservés.","EFFACER"))return;
   downloadText(backupFileName(),JSON.stringify(await buildBackup(false)),"application/json");
   await new Promise((res,rej)=>{const t=db.transaction(["products","movements"],"readwrite");t.oncomplete=res;t.onerror=()=>rej(t.error);t.objectStore("products").clear();t.objectStore("movements").clear()});
   notify();$("receipt").classList.add("hidden");resetProductForm();$("fFrom").value=$("fTo").value=$("fProduct").value=$("fType").value="";
-  await refresh();msg("Données effacées. Une sauvegarde a été téléchargée dans vos Téléchargements.")};
+  await refresh();msg("Données effacées : "+ps.length+" produit(s) et "+ms.length+" mouvement(s). Une sauvegarde a été téléchargée.")};
 init().catch(e=>{console.error(e);alert("Impossible d'initialiser la base locale. Utilisez un navigateur récent.")});

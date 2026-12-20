@@ -1,4 +1,4 @@
-STOCKMANAGER PRO LOCAL — VERSION 2.2 (prototype fonctionnel)
+STOCKMANAGER PRO LOCAL — VERSION 2.3 (prototype fonctionnel)
 
 FONCTIONNALITÉS
 - Première configuration des mots de passe par Roland (admin01).

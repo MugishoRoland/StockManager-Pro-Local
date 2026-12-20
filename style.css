@@ -3,3 +3,5 @@
 .warn{color:#b8860b;font-weight:700}.editBtn{margin:0;padding:6px 10px}.stats{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 .stats strong.low{color:#c0392b}.stats strong.warn{color:#b8860b}
 .danger{background:#a13c25}
+#appMessage:not(:empty){position:fixed;left:12px;right:12px;bottom:16px;z-index:100;background:#123b32;color:#fff;padding:13px 16px;border-radius:12px;text-align:center;box-shadow:0 8px 24px #0005}
+.modal{position:fixed;inset:0;background:#000a;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}.modalbox{background:#fff;border-radius:14px;padding:20px;max-width:440px;width:100%}.modalbox p{white-space:pre-line;margin-top:0}
