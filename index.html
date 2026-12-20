@@ -43,8 +43,8 @@
   </section>
   <section id="products" class="panel view hidden">
     <h2>Produits</h2>
-    <form id="productForm" class="formgrid"><label>Nom du produit<input id="productName" required></label><label>Unité<input id="productUnit" placeholder="pièce, kg, carton…" value="pièce"></label><label>Prix unitaire (CDF)<input id="productPrice" type="number" min="0" step="0.01" value="0" required></label><label>Seuil d'alerte<input id="productThreshold" type="number" min="0" step="1" value="5"></label><input type="hidden" id="productEditId"><button id="productSubmit">Ajouter le produit</button><button type="button" id="productCancel" class="secondary hidden">Annuler la modification</button></form>
-    <div class="tablewrap"><table><thead><tr><th>Produit</th><th>Stock</th><th>Prix (CDF)</th><th>Seuil</th><th>État</th><th>Action</th></tr></thead><tbody id="productRows"></tbody></table></div>
+    <form id="productForm" class="formgrid"><label>Nom du produit<input id="productName" required></label><label>Unité<input id="productUnit" placeholder="pièce, kg, carton…" value="pièce"></label><label>Prix unitaire<input id="productPrice" type="number" min="0" step="0.01" value="0" required></label><label>Devise du prix<select id="productCurrency"><option value="CDF">CDF (franc congolais)</option><option value="USD">USD (dollar américain)</option></select></label><label>Seuil d'alerte<input id="productThreshold" type="number" min="0" step="1" value="5"></label><input type="hidden" id="productEditId"><button id="productSubmit">Ajouter le produit</button><button type="button" id="productCancel" class="secondary hidden">Annuler la modification</button></form>
+    <div class="tablewrap"><table><thead><tr><th>Produit</th><th>Stock</th><th>Prix</th><th>Seuil</th><th>État</th><th>Action</th></tr></thead><tbody id="productRows"></tbody></table></div>
     <button id="exportStock" type="button" class="secondary">Exporter l'état du stock (CSV/Excel)</button>
   </section>
   <section id="movement" class="panel view hidden">
@@ -54,10 +54,10 @@
   <section id="sales" class="panel view hidden">
     <h2 id="salesTitle">Vente</h2>
     <div id="salesReadOnly" class="warning hidden"><strong>Consultation uniquement.</strong> Ce compte ne peut pas enregistrer de vente. <button type="button" id="viewAllSales" class="secondary">Voir toutes les ventes (historique)</button></div>
-    <form id="saleForm" class="formgrid"><label>Produit<select id="saleProduct" required></select></label><label>Quantité<input id="saleQty" type="number" min="1" step="1" required></label><label>Prix unitaire (CDF) — fixé par le gestionnaire<input id="salePrice" readonly tabindex="-1"></label><label>Total à payer (CDF)<input id="saleTotal" readonly tabindex="-1"></label><label>Client (facultatif)<input id="saleClient"></label><button>Enregistrer la vente et le reçu</button></form>
+    <form id="saleForm" class="formgrid"><label>Produit<select id="saleProduct" required></select></label><label>Quantité<input id="saleQty" type="number" min="1" step="1" required></label><label>Prix unitaire — fixé par le gestionnaire<input id="salePrice" readonly tabindex="-1"></label><label>Total à payer<input id="saleTotal" readonly tabindex="-1"></label><label>Client (facultatif)<input id="saleClient"></label><button>Enregistrer la vente et le reçu</button></form>
     <div id="receipt" class="receipt hidden"></div>
     <h3>Ventes du jour</h3><p id="todayTotal" class="muted"></p>
-    <div class="tablewrap"><table><thead><tr><th>Heure</th><th>Produit</th><th>Quantité</th><th>Total (CDF)</th><th>Détail</th><th>Vendeur</th></tr></thead><tbody id="todayRows"></tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>Heure</th><th>Produit</th><th>Quantité</th><th>Total</th><th>Détail</th><th>Vendeur</th></tr></thead><tbody id="todayRows"></tbody></table></div>
     <h3>Quantités vendues par produit</h3><div class="tablewrap"><table><thead><tr><th>Produit</th><th>Vendu aujourd'hui</th><th>Total vendu</th><th>Stock restant</th></tr></thead><tbody id="soldRows"></tbody></table></div>
   </section>
   <section id="history" class="panel view hidden">
@@ -97,6 +97,6 @@
   <p id="appMessage" class="message"></p>
 </section>
 </main>
-<footer>StockManager Pro Local · Version 2.0 · Données enregistrées sur cet appareil</footer>
+<footer>StockManager Pro Local · Version 2.1 · Données enregistrées sur cet appareil</footer>
 <script src="app.js"></script>
 </body></html>
