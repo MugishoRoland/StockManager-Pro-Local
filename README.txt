@@ -1,4 +1,4 @@
-STOCKMANAGER PRO LOCAL — VERSION 1.8 (prototype fonctionnel)
+STOCKMANAGER PRO LOCAL — VERSION 1.9 (prototype fonctionnel)
 
 FONCTIONNALITÉS
 - Première configuration des mots de passe par Roland (admin01).
@@ -31,8 +31,9 @@ NOMS ET MOTS DE PASSE (onglet Administration, Roland)
 - Roland peut changer le nom d'affichage et le mot de passe de chacun des trois comptes, y compris le sien.
 - Les identifiants de connexion (vendeur01, gestionnaire01, admin01) ne changent pas. Les anciennes lignes d'historique gardent l'ancien nom.
 
-RÉFÉRENCE PRODUIT
-- Le champ Référence / code est facultatif, mais s'il est rempli il doit être unique (majuscules et minuscules ignorées).
+PRIX DE VENTE
+- Le vendeur choisit le produit et la quantité. Le prix est celui enregistré par le gestionnaire et ne peut pas être modifié lors de la vente. Un produit sans prix ne peut pas être vendu.
+- Il n'y a plus de champ « Référence / code » pour les produits.
 
 GESTIONNAIRE (David)
 - Peut ajouter et MODIFIER les produits, enregistrer les entrées et sorties diverses.
