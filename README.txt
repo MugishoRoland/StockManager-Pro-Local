@@ -1,4 +1,4 @@
-STOCKMANAGER PRO LOCAL — VERSION 1.9 (prototype fonctionnel)
+STOCKMANAGER PRO LOCAL — VERSION 2.0 (prototype fonctionnel)
 
 FONCTIONNALITÉS
 - Première configuration des mots de passe par Roland (admin01).
@@ -30,6 +30,10 @@ FILTRES (onglet Historique)
 NOMS ET MOTS DE PASSE (onglet Administration, Roland)
 - Roland peut changer le nom d'affichage et le mot de passe de chacun des trois comptes, y compris le sien.
 - Les identifiants de connexion (vendeur01, gestionnaire01, admin01) ne changent pas. Les anciennes lignes d'historique gardent l'ancien nom.
+
+ACTUALISATION
+- Quand une vente ou un mouvement de stock est enregistré, tous les tableaux de bord ouverts sur CET appareil (plusieurs fenêtres ou comptes) se mettent à jour tout seuls. Un bouton « Actualiser » et l'heure de la dernière actualisation sont affichés sur le tableau de bord.
+- Entre deux appareils différents, il n'y a pas de mise à jour en direct (les données restent locales à chaque appareil).
 
 PRIX DE VENTE
 - Le vendeur choisit le produit et la quantité. Le prix est celui enregistré par le gestionnaire et ne peut pas être modifié lors de la vente. Un produit sans prix ne peut pas être vendu.
