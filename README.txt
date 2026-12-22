@@ -91,3 +91,6 @@ VERSION 3.3 : IMPRESSION DES REÇUS
 - Après chaque vente : bouton « Imprimer le reçu », ou case « Imprimer le reçu automatiquement après chaque vente ».
 - Réimpression : bouton « Imprimer » sur chaque vente (Ventes du jour et Historique).
 - Le reçu est mis en forme pour une petite imprimante de tickets (largeur 80 mm). Le nom de la boutique se règle dans Administration.
+
+VERSION 3.4 : PERTES (CASSE)
+- Une sortie diverse (casse) d'un produit ayant un prix d'achat enregistre la perte (quantité × prix d'achat). Le tableau de bord (gestionnaire/administrateur) affiche « Pertes » et « Bénéfice net réalisé (ventes − pertes) ». Le vendeur ne voit rien de cela.
