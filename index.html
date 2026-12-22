@@ -37,7 +37,7 @@
     <h2>Tableau de bord</h2>
     <div class="row"><span id="lastRefresh" class="muted tiny"></span> <button id="refreshBtn" type="button" class="secondary">Actualiser</button></div>
     <div class="stats"><article><small>Produits</small><strong id="statProducts">0</strong></article><article><small>Unités en stock</small><strong id="statUnits">0</strong></article><article><small>Valeur du stock</small><strong id="statValue">0</strong></article><article><small>Stock faible</small><strong id="statLow">0</strong></article><article><small>Ruptures de stock</small><strong id="statOut">0</strong></article><article><small>Crédits à encaisser</small><strong id="statCredit">0</strong></article></div>
-    <div id="profitBox" class="profitOnly"><h3>Bénéfices (visibles seulement par le gestionnaire et l'administrateur)</h3><div class="stats"><article><small>Bénéfice attendu du stock restant</small><strong id="statProfitStock">0</strong></article><article><small>Bénéfice déjà réalisé (ventes)</small><strong id="statProfitDone">0</strong></article><article><small>Bénéfice total (stock + ventes)</small><strong id="statProfitTotal">0</strong></article></div><p id="profitNote" class="muted tiny"></p></div>
+    <div id="profitBox" class="profitOnly"><h3>Bénéfices (visibles seulement par le gestionnaire et l'administrateur)</h3><div class="stats"><article><small>Bénéfice attendu du stock restant</small><strong id="statProfitStock">0</strong></article><article><small>Bénéfice déjà réalisé (ventes)</small><strong id="statProfitDone">0</strong></article><article><small>Bénéfice total (stock + ventes)</small><strong id="statProfitTotal">0</strong></article></div></div>
     <h3>Ruptures de stock (stock épuisé)</h3><div id="outStock"></div>
     <h3>Stock faible</h3><div id="lowStock"></div>
     <p id="backupReminder" class="warning hidden"></p>
@@ -74,6 +74,8 @@
     <p id="filterSummary" class="muted"></p>
     <div class="tablewrap"><table><thead><tr><th>Date</th><th>Heure</th><th>Type</th><th>Produit</th><th>Quantité</th><th>Client</th><th>Paiement</th><th>Détail</th><th class="profitOnly">Bénéfice</th><th>Utilisateur</th></tr></thead><tbody id="historyRows"></tbody></table></div>
     <button id="exportCsv" class="secondary">Exporter l'historique affiché (CSV/Excel)</button>
+    <div class="row"><button id="shareWa" type="button">Partager sur WhatsApp</button><button id="shareMail" type="button" class="secondary">Envoyer par Gmail / e-mail</button><button id="shareFile" type="button" class="secondary">Partager le fichier complet</button></div>
+    <p class="muted tiny">WhatsApp et e-mail envoient un résumé des lignes affichées (les plus récentes si la liste est longue). « Partager le fichier complet » envoie tout le CSV.</p>
   </section>
   <section id="admin" class="panel view hidden">
     <h2>Administration des comptes</h2><p class="muted">Réservé à Roland. Les mots de passe sont stockés sous forme de dérivés cryptographiques dans ce navigateur.</p>
@@ -109,7 +111,7 @@
   <p id="appMessage" class="message"></p>
 </section>
 </main>
-<footer>StockManager Pro Local · Version 3.0 · Données enregistrées sur cet appareil</footer>
+<footer>StockManager Pro Local · Version 3.1 · Données enregistrées sur cet appareil</footer>
 <div id="modal" class="modal hidden"><div class="modalbox"><p id="modalText"></p><label id="modalWordWrap" class="hidden">Tapez <b id="modalWordHint"></b> pour confirmer<input id="modalWord" autocomplete="off" autocapitalize="characters"></label><div class="row"><button id="modalOk" type="button" class="danger">Confirmer</button><button id="modalCancel" type="button" class="secondary">Annuler</button></div></div></div>
 <script src="app.js"></script>
 </body></html>
