@@ -56,9 +56,10 @@
     <h2 id="salesTitle">Vente</h2>
     <div id="salesReadOnly" class="warning hidden"><strong>Consultation uniquement.</strong> Ce compte ne peut pas enregistrer de vente. <button type="button" id="viewAllSales" class="secondary">Voir toutes les ventes (historique)</button></div>
     <form id="saleForm" class="formgrid"><label>Produit<select id="saleProduct" required></select></label><label>Quantité<input id="saleQty" type="number" min="1" step="1" required></label><label>Prix unitaire — fixé par le gestionnaire<input id="salePrice" readonly tabindex="-1"></label><label>Total à payer<input id="saleTotal" readonly tabindex="-1"></label><label>Paiement<select id="salePayment"><option value="cash">Comptant (payé maintenant)</option><option value="credit">À crédit (le client paiera plus tard)</option></select></label><label>Client (obligatoire si vente à crédit)<input id="saleClient" autocomplete="off"></label><button>Enregistrer la vente et le reçu</button></form>
+    <label class="inline sellOnly"><input type="checkbox" id="autoPrint"> Imprimer le reçu automatiquement après chaque vente</label>
     <div id="receipt" class="receipt hidden"></div>
     <h3>Ventes du jour</h3><p id="todayTotal" class="muted"></p>
-    <div class="tablewrap"><table><thead><tr><th>Heure</th><th>Produit</th><th>Quantité</th><th>Total</th><th>Client</th><th>Paiement</th><th class="profitOnly">Bénéfice</th><th>Vendeur</th></tr></thead><tbody id="todayRows"></tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>Heure</th><th>Produit</th><th>Quantité</th><th>Total</th><th>Client</th><th>Paiement</th><th class="profitOnly">Bénéfice</th><th>Vendeur</th><th>Reçu</th></tr></thead><tbody id="todayRows"></tbody></table></div>
     <h3>Quantités vendues par produit</h3><div class="tablewrap"><table><thead><tr><th>Produit</th><th>Vendu aujourd'hui</th><th>Total vendu</th><th>Stock restant</th></tr></thead><tbody id="soldRows"></tbody></table></div>
   </section>
   <section id="credits" class="panel view hidden">
@@ -72,7 +73,7 @@
   <section id="history" class="panel view hidden">
     <h2>Historique des mouvements</h2><form id="filterBar" class="formgrid filters" onsubmit="return false"><label>Du<input id="fFrom" type="date"></label><label>Au<input id="fTo" type="date"></label><label>Produit<select id="fProduct"><option value="">Tous les produits</option></select></label><label>Type<select id="fType"><option value="">Tous</option><option value="vente">Ventes</option><option value="in">Entrées</option><option value="out">Sorties diverses</option></select></label><label>Paiement<select id="fPay"><option value="">Tous</option><option value="cash">Comptant</option><option value="credit_open">Crédit en cours</option><option value="credit_paid">Crédit payé</option></select></label><button type="button" id="fToday" class="secondary">Aujourd'hui</button><button type="button" id="fReset" class="secondary">Réinitialiser</button></form>
     <p id="filterSummary" class="muted"></p>
-    <div class="tablewrap"><table><thead><tr><th>Date</th><th>Heure</th><th>Type</th><th>Produit</th><th>Quantité</th><th>Client</th><th>Paiement</th><th>Détail</th><th class="profitOnly">Bénéfice</th><th>Utilisateur</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>Date</th><th>Heure</th><th>Type</th><th>Produit</th><th>Quantité</th><th>Client</th><th>Paiement</th><th>Détail</th><th class="profitOnly">Bénéfice</th><th>Utilisateur</th><th>Reçu</th></tr></thead><tbody id="historyRows"></tbody></table></div>
     <button id="exportCsv" class="secondary">Exporter l'historique affiché (CSV/Excel)</button>
     <div class="row"><button id="shareWa" type="button">Partager sur WhatsApp</button><button id="shareMail" type="button" class="secondary">Envoyer par Gmail / e-mail</button><button id="shareFile" type="button" class="secondary">Partager le fichier complet</button><button id="shareSales" type="button" class="sellOnly">Envoyer mes ventes au gestionnaire</button></div>
     <p class="muted tiny">WhatsApp et e-mail envoient un résumé des lignes affichées (les plus récentes si la liste est longue). « Partager le fichier complet » envoie tout le CSV.</p>
@@ -81,6 +82,7 @@
     <h2>Administration des comptes</h2><p class="muted">Réservé à Roland. Les mots de passe sont stockés sous forme de dérivés cryptographiques dans ce navigateur.</p>
     <form id="passwordForm" class="formgrid"><label>Compte à modifier<select id="targetUser"><option value="vendeur01">Pascal — vendeur</option><option value="gestionnaire01">David — gestionnaire</option><option value="admin01">Roland — administrateur</option></select></label><label>Nouveau mot de passe<input id="newPassword" type="password" minlength="8" required></label><label>Confirmer<input id="newPassword2" type="password" minlength="8" required></label><button>Modifier le mot de passe</button></form>
     <h3>Changer le nom d'un compte</h3>
+    <form id="shopForm" class="formgrid"><label>Nom de la boutique (sur les reçus)<input id="shopName" maxlength="40"></label><label>Téléphone / adresse (facultatif)<input id="shopInfo" maxlength="60"></label><button>Enregistrer pour les reçus</button></form>
     <form id="nameForm" class="formgrid"><label>Compte<select id="nameTarget"><option value="vendeur01">Pascal</option><option value="gestionnaire01">David</option><option value="admin01">Roland</option></select></label><label>Nouveau nom<input id="newName" maxlength="40" required></label><button>Modifier le nom</button></form>
     <p class="muted tiny">Le nom s'affiche à la connexion, sur les reçus et dans l'historique des nouvelles opérations. Les anciennes lignes de l'historique gardent le nom d'origine. Les identifiants de connexion (vendeur01, gestionnaire01, admin01) ne changent pas.</p>
     <h3>Réinitialiser les données</h3>
@@ -117,7 +119,8 @@
   <p id="appMessage" class="message"></p>
 </section>
 </main>
-<footer>StockManager Pro Local · Version 3.2 · Données enregistrées sur cet appareil</footer>
+<footer>StockManager Pro Local · Version 3.3 · Données enregistrées sur cet appareil</footer>
 <div id="modal" class="modal hidden"><div class="modalbox"><p id="modalText"></p><label id="modalWordWrap" class="hidden">Tapez <b id="modalWordHint"></b> pour confirmer<input id="modalWord" autocomplete="off" autocapitalize="characters"></label><div class="row"><button id="modalOk" type="button" class="danger">Confirmer</button><button id="modalCancel" type="button" class="secondary">Annuler</button></div></div></div>
+<div id="printArea"></div>
 <script src="app.js"></script>
 </body></html>

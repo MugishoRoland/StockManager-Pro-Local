@@ -86,3 +86,8 @@ VERSION 3.2 : ÉCHANGE DE VENTES ENTRE APPAREILS
 - Vendeur : onglet Historique, bouton « Envoyer mes ventes au gestionnaire » (WhatsApp, Gmail…). Le fichier ne contient aucun prix d'achat ni bénéfice.
 - Gestionnaire/administrateur : onglet « Recevoir des ventes » (Sauvegarde pour l'admin), choisir le fichier reçu puis « Ajouter ces ventes ». Le stock diminue, les bénéfices sont calculés avec ses prix d'achat, les crédits sont conservés. Une vente déjà reçue n'est jamais ajoutée deux fois.
 - Condition : les produits doivent être les mêmes sur les deux appareils (restaurer d'abord la sauvegarde du gestionnaire sur le téléphone du vendeur).
+
+VERSION 3.3 : IMPRESSION DES REÇUS
+- Après chaque vente : bouton « Imprimer le reçu », ou case « Imprimer le reçu automatiquement après chaque vente ».
+- Réimpression : bouton « Imprimer » sur chaque vente (Ventes du jour et Historique).
+- Le reçu est mis en forme pour une petite imprimante de tickets (largeur 80 mm). Le nom de la boutique se règle dans Administration.
