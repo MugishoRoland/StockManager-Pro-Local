@@ -1,4 +1,4 @@
-STOCKMANAGER PRO LOCAL — VERSION 2.3 (prototype fonctionnel)
+STOCKMANAGER PRO LOCAL — VERSION 3.0 (prototype fonctionnel)
 
 FONCTIONNALITÉS
 - Première configuration des mots de passe par Roland (admin01).
@@ -72,3 +72,8 @@ LIMITES IMPORTANTES DE CETTE V1
 
 RECOMMANDATION
 Tester avec des données fictives avant toute utilisation commerciale. Prochaines améliorations : la gestion des fournisseurs, achats, rapports PDF/Excel détaillés et journal d'audit.
+
+NOUVEAUTÉS VERSION 3.0
+- Prix d'achat et prix de vente : le gestionnaire (et l'administrateur) saisissent les deux pour chaque produit. Le tableau de bord affiche le bénéfice attendu du stock, le bénéfice réalisé et le bénéfice total. Le vendeur ne voit jamais ni prix d'achat ni bénéfice ; sa sauvegarde ne les contient pas.
+- Ventes à crédit : le vendeur choisit « À crédit » et saisit obligatoirement le nom du client. L'onglet Crédits liste les crédits en cours et le total dû par client. Quand le client paie, le gestionnaire appuie sur « Client a payé » : le crédit sort de la liste des crédits en cours, mais le nom du client reste toujours dans l'historique (« Crédit payé le … »).
+- Les produits créés avant la version 3.0 doivent être modifiés une fois pour saisir leur prix d'achat.
