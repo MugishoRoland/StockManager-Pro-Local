@@ -74,7 +74,7 @@
     <p id="filterSummary" class="muted"></p>
     <div class="tablewrap"><table><thead><tr><th>Date</th><th>Heure</th><th>Type</th><th>Produit</th><th>Quantité</th><th>Client</th><th>Paiement</th><th>Détail</th><th class="profitOnly">Bénéfice</th><th>Utilisateur</th></tr></thead><tbody id="historyRows"></tbody></table></div>
     <button id="exportCsv" class="secondary">Exporter l'historique affiché (CSV/Excel)</button>
-    <div class="row"><button id="shareWa" type="button">Partager sur WhatsApp</button><button id="shareMail" type="button" class="secondary">Envoyer par Gmail / e-mail</button><button id="shareFile" type="button" class="secondary">Partager le fichier complet</button></div>
+    <div class="row"><button id="shareWa" type="button">Partager sur WhatsApp</button><button id="shareMail" type="button" class="secondary">Envoyer par Gmail / e-mail</button><button id="shareFile" type="button" class="secondary">Partager le fichier complet</button><button id="shareSales" type="button" class="sellOnly">Envoyer mes ventes au gestionnaire</button></div>
     <p class="muted tiny">WhatsApp et e-mail envoient un résumé des lignes affichées (les plus récentes si la liste est longue). « Partager le fichier complet » envoie tout le CSV.</p>
   </section>
   <section id="admin" class="panel view hidden">
@@ -90,9 +90,15 @@
   </section>
   <section id="backup" class="panel view hidden">
     <h2>Sauvegarde<span id="restoreTitle"> et restauration</span></h2>
-    <p id="backupInfo" class="muted">Aucune sauvegarde enregistrée sur cet appareil.</p>
+    <p id="backupInfo" class="muted backupOnly">Aucune sauvegarde enregistrée sur cet appareil.</p>
     <label class="inline adminOnly"><input type="checkbox" id="backupWithAccounts"> Inclure les mots de passe (comptes) dans le fichier</label>
-    <div class="row"><button id="backupBtn" type="button">Sauvegarder (télécharger)</button> <button id="shareBackupBtn" type="button" class="secondary">Envoyer la sauvegarde…</button></div>
+    <div class="row backupOnly"><button id="backupBtn" type="button">Sauvegarder (télécharger)</button> <button id="shareBackupBtn" type="button" class="secondary">Envoyer la sauvegarde…</button></div>
+    <div class="profitOnly">
+      <h3>Recevoir les ventes d'un vendeur</h3>
+      <label>Fichier de ventes reçu (WhatsApp, Gmail…)<input id="salesFile" type="file" accept="*/*"></label>
+      <button id="importSales" type="button">Ajouter ces ventes dans mon application</button>
+      <p class="muted tiny">Les ventes sont ajoutées à l'historique, le stock est diminué, et les bénéfices sont calculés avec vos prix d'achat. Une vente déjà reçue n'est jamais ajoutée deux fois : vous pouvez réimporter le même fichier sans danger.</p>
+    </div>
     <div class="adminOnly">
       <h3>Restauration</h3>
       <label>Restaurer depuis un fichier de sauvegarde (.json)<input id="restoreFile" type="file" accept=".json,application/json"></label>
@@ -111,7 +117,7 @@
   <p id="appMessage" class="message"></p>
 </section>
 </main>
-<footer>StockManager Pro Local · Version 3.1 · Données enregistrées sur cet appareil</footer>
+<footer>StockManager Pro Local · Version 3.2 · Données enregistrées sur cet appareil</footer>
 <div id="modal" class="modal hidden"><div class="modalbox"><p id="modalText"></p><label id="modalWordWrap" class="hidden">Tapez <b id="modalWordHint"></b> pour confirmer<input id="modalWord" autocomplete="off" autocapitalize="characters"></label><div class="row"><button id="modalOk" type="button" class="danger">Confirmer</button><button id="modalCancel" type="button" class="secondary">Annuler</button></div></div></div>
 <script src="app.js"></script>
 </body></html>

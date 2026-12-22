@@ -1,4 +1,4 @@
-const CACHE="stockmanager-local-v12";
+const CACHE="stockmanager-local-v13";
 const FILES=["./","./index.html","./style.css","./app.js","./manifest.json","./icon-192.png","./icon-512.png"];
 
 // Installation : met les fichiers en cache en contournant le cache HTTP (toujours la version la plus récente)

@@ -81,3 +81,8 @@ NOUVEAUTÉS VERSION 3.0
 VERSION 3.1
 - Le message explicatif sous les bénéfices a été retiré.
 - Dans l'onglet Historique : boutons « Partager sur WhatsApp », « Envoyer par Gmail / e-mail » et « Partager le fichier complet ». Le vendeur ne partage jamais de bénéfice.
+
+VERSION 3.2 : ÉCHANGE DE VENTES ENTRE APPAREILS
+- Vendeur : onglet Historique, bouton « Envoyer mes ventes au gestionnaire » (WhatsApp, Gmail…). Le fichier ne contient aucun prix d'achat ni bénéfice.
+- Gestionnaire/administrateur : onglet « Recevoir des ventes » (Sauvegarde pour l'admin), choisir le fichier reçu puis « Ajouter ces ventes ». Le stock diminue, les bénéfices sont calculés avec ses prix d'achat, les crédits sont conservés. Une vente déjà reçue n'est jamais ajoutée deux fois.
+- Condition : les produits doivent être les mêmes sur les deux appareils (restaurer d'abord la sauvegarde du gestionnaire sur le téléphone du vendeur).
